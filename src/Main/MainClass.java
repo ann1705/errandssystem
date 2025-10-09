@@ -23,7 +23,7 @@ public class MainClass{
         
         
         do {
-            System.out.println("WELCOME TO MY ERRANDS SYSTEM");
+            System.out.println("==== MAIN MENU =====");
             System.out.println("1. Login");
             System.out.println("2. Register");
             System.out.println("3. Exit");
@@ -64,7 +64,11 @@ public class MainClass{
                                         System.out.println("\nWELCOME TO ADMIN DASHBOARD");
                                         System.out.println("1. View All Users");
                                         System.out.println("2. Approve Account");
-                                        System.out.println("3. Logout");
+                                        System.out.println("3. Add Services ");
+                                        System.out.println("4. Update Services");
+                                        System.out.println("5. View Services");
+                                        System.out.println("6. Delete Services");
+                                        System.out.println("7. Logout");
                                         System.out.print("Enter Choice: ");
                                         int respo = sc.nextInt();
                                         
@@ -84,6 +88,22 @@ public class MainClass{
                                                 break;
                                                 
                                             case 3:
+                                                
+                                                break;
+                                                
+                                            case 4:
+                                                
+                                                break;
+                                                
+                                            case 5:
+                                                
+                                                break;
+                                                
+                                            case 6:
+                                                
+                                                break;
+                                                
+                                            case 7:
                                                 System.out.println("Logging out...");
                                                 adminRunning = false;
                                                 break;
@@ -95,6 +115,19 @@ public class MainClass{
 
                                 } else if(type.equals("Customer")){
                                     System.out.println("WELCOME TO CUSTOMER DASHBOARD");
+                                    System.out.println("1. Request Errands");
+                                    System.out.println("2. View Errands");
+                                    System.out.println("3. Cancel Errands");
+                                    System.out.println("4. Logout");
+                                    System.out.print("Enter Choice: ");
+                                    int resp = sc.nextInt();
+                                    
+                                    switch(resp){
+                                        case 1:
+                                            
+                                            break;
+                                        
+                                    }
                                 }
                                 
                                 break;
@@ -133,10 +166,10 @@ public class MainClass{
                     
                     if(type == 1){
                         tp = "Admin";
-                        status = "Approved";  // Admin accounts are automatically approved
+                        status = "Approved"; 
                     } else {
                         tp = "Customer";
-                        status = "Pending";   // Customer accounts need approval
+                        status = "Pending";   
                     }
                     
                     System.out.print("Enter Password: ");
