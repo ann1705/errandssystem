@@ -1,126 +1,172 @@
-
 package Main;
 
 import Config.config;
 import java.util.Scanner;
 
-public class MainClass {
-    public static void viewRequest() {
+public class MainClass{ 
+
+     public static void viewUsers() {
         String Query = "SELECT * FROM tbl_users";
-        String[] Headers = {"UID", "Name", "Email", "Phone", "Address", "User Type"};
-        String[] Columns = {"u_id", "u_name", "u_email", "u_phone", "u_address", "u_type"};
-         config conf = new config ();
-        conf.viewRequest(Query, Headers, Columns);
+        
+        String[] userHeaders = {"ID", "Name", "Email", "Type", "Status"};
+        String[] userColumns = {"u_id", "u_name", "u_email", "u_type", "u_status"};
+        config conf = new config();
+        conf.viewUsers(Query, userHeaders, userColumns);
     }
-    
-    
+     
     public static void main(String[] args) {
+        config conf = new config();
+        conf.connectDB();
+        int choice;
+        char cont;
         Scanner sc = new Scanner(System.in);
-        config conf = new config ();
         
         
+        do {
+            System.out.println("WELCOME TO MY ERRANDS SYSTEM");
+            System.out.println("1. Login");
+            System.out.println("2. Register");
+            System.out.println("3. Exit");
+            System.out.print("Enter Choice: ");
+            choice = sc.nextInt();
+            
+            switch(choice){
+                
+                case 1:
+                    System.out.print("Enter email: ");
+                    String email = sc.next();
+                    System.out.print("Enter Password: ");
+                    String pass = sc.next();
+                    
+                    while(true){
+                        
+                        String qry = "SELECT * FROM tbl_users WHERE u_email = ? AND u_pass = ?";
+                        java.util.List<java.util.Map<String, Object>> result = conf.fetchRecords(qry, email, pass);
+                        
+                        
+                        if(result.isEmpty()){
+                            System.out.println("INVALID CREDENTIALS");
+                            break;
+                        } else {
+                            java.util.Map<String, Object> user = result.get(0);
+                            String stat = user.get("u_status").toString();
+                            String type = user.get("u_type").toString();
+                            
+                            if(stat.equals("Pending")){
+                                System.out.println("Account is Pending, Contact the Admin!");
+                                break;
+                            } else {
+                                System.out.println("LOGIN SUCCESS!");
+                                
+                                if(type.equals("Admin")){
+                                    boolean adminRunning = true;
+                                    while(adminRunning){
+                                        System.out.println("\nWELCOME TO ADMIN DASHBOARD");
+                                        System.out.println("1. View All Users");
+                                        System.out.println("2. Approve Account");
+                                        System.out.println("3. Logout");
+                                        System.out.print("Enter Choice: ");
+                                        int respo = sc.nextInt();
+                                        
+                                        switch(respo){
+                                            case 1:
+                                                viewUsers();
+                                                break;
+                                                
+                                            case 2:
+                                                viewUsers();
+                                                System.out.print("Enter ID to Approve: ");
+                                                int ids = sc.nextInt();
+                                                
+                                                String sql = "UPDATE tbl_users SET u_status = ? WHERE u_id = ?";
+                                                conf.updateUsers(sql, "Approved", ids);
+                                                System.out.println("User approved successfully!");
+                                                break;
+                                                
+                                            case 3:
+                                                System.out.println("Logging out...");
+                                                adminRunning = false;
+                                                break;
+                                                
+                                            default:
+                                                System.out.println("Invalid Choice.");
+                                        }
+                                    }
+
+                                } else if(type.equals("Customer")){
+                                    System.out.println("WELCOME TO CUSTOMER DASHBOARD");
+                                }
+                                
+                                break;
+                            }
+                        }
+                    }
+                    break;
+                    
+                case 2:
+                    System.out.print("Enter user name: ");
+                    String name = sc.next();
+                    System.out.print("Enter user email: ");
+                    String em = sc.next();
+                    
+                    while(true){
+                        String qry = "SELECT * FROM tbl_users WHERE u_email = ?";
+                        java.util.List<java.util.Map<String, Object>> result = conf.fetchRecords(qry, em);
+                        
+                        if(result.isEmpty()){
+                            break;
+                        } else {
+                            System.out.print("Email already exists, Enter other Email: ");
+                            em = sc.next();
+                        }
+                    }
+                    
+                    System.out.print("Enter user Type (1 - Admin/2 - Customer): ");
+                    int type = sc.nextInt();
+                    while(type > 2 || type < 1){
+                        System.out.print("Invalid, choose between 1 & 2 only: ");
+                        type = sc.nextInt();
+                    }  
+                    
+                    String tp = "";
+                    String status = "";
+                    
+                    if(type == 1){
+                        tp = "Admin";
+                        status = "Approved";  // Admin accounts are automatically approved
+                    } else {
+                        tp = "Customer";
+                        status = "Pending";   // Customer accounts need approval
+                    }
+                    
+                    System.out.print("Enter Password: ");
+                    String ps = sc.next();
+                    
+                    String sql = "INSERT INTO tbl_users(u_name, u_email, u_type, u_status, u_pass) VALUES (?, ?, ?, ?, ?)";
+                    conf.addRecord(sql, name, em, tp, status, ps);
+                    
+                    System.out.println("Registration successful!");
+                    if(type == 1){
+                        System.out.println("Admin account created and automatically approved!");
+                    } else {
+                        System.out.println("Customer account created. Please wait for admin approval.");
+                    }
+                    break;
+                
+                case 3:
+                    System.out.println("Thank you! Program ended.");
+                    System.exit(0);
+                    break;
+                    
+                default:
+                    System.out.println("Invalid Choice.");
+            }
+            
+            System.out.print("\nDo you want to continue? (Y/N): ");
+            cont = sc.next().charAt(0);
+            
+        } while(cont == 'Y' || cont == 'y');
         
-        
-        System.out.println("WELCOME TO MY ERRANDS SYSTEM!");
-        System.out.println("1. Users");
-        System.out.println("2. Service");
-        System.out.println("3. Requests");
-        System.out.print("Enter Choice:");
-         int choice = sc.nextInt();
-        
-        switch(choice){
-            case 1:
-                do {
-                System.out.println("1. Add Users");
-                System.out.println("2. View Users");
-                System.out.println("3. Update Users");
-                System.out.println("4. Delete Users");
-                System.out.println("5. Back");
-                System.out.print("Enter Action: ");
-                int action = sc.nextInt();
-                switch(action){
-                    case 1:
-                        
-                        System.out.print("Enter Name: ");
-                        String name = sc.next();
-                        System.out.print("Enter Email: ");
-                        String email = sc.next();
-                        System.out.print("Enter Phone: ");
-                        String phone = sc.next();
-                        System.out.print("Enter Address: ");
-                        String address = sc.next();
-                        System.out.print("Enter User Type (Owner, Costumer, Service Provider): ");
-                        String type = sc.next();
-                        System.out.print("Enter Pass: ");
-                        String pass = sc.next();
-                        
-                        String sql = "INSERT INTO tbl_users (u_name, u_email, u_phone, u_address, u_type, u_pass) VALUES" 
-                                + "(?, ?, ?, ?, ?, ?)";
-                        
-                        conf.addRecord(sql, name, email, phone, address, type, pass);
-                        
-                        break;
-                        
-                    case 2:
-                        viewRequest();
-                        
-                        break;
-                        
-                    case 3:
-                       viewRequest();
-                        System.out.print("Enter ID to Update: ");
-                        int id = sc.nextInt();
-                        
-                        System.out.print("Enter new Name: ");
-                        name = sc.next();
-                        System.out.print("Enter new Email: ");
-                        email = sc.next();
-                        System.out.print("Enter new Phone: ");
-                        phone = sc.next();
-                        System.out.print("Enter new Address: ");
-                        address = sc.next();
-                        System.out.print("Enter new User Type (Owner, Costumer, Service Provider):  ");
-                        type = sc.next();
-                        System.out.print("Enter new Pass: ");
-                        pass = sc.next();
-                        
-                        String qry = " UPDATE tbl_users SET u_name = ?, u_email = ?, u_phone = ?, u_address = ?, u_type = ?, u_pass = ? WHERE u_id = ?";
-                        
-                        conf.updateRequest(qry,  name, email, phone, address, type, pass, id);
-                        viewRequest();
-                        break;
-                        
-                    case 4:
-                        viewRequest();
-                        System.out.print("Enter ID to Delete: ");
-                        id = sc.nextInt();
-                        
-                        qry = " DELETE FROM tbl_users WHERE u_id = ? ";
-                        
-                        conf.deleteRequest(qry, id);
-                        
-                        
-                        
-                        viewRequest();
-                        
-                        break;
-                        
-                    case 5:
-                        System.out.println("Going back to main menu...");
-          
-                        break;
-                        
-                    default :
-                        System.out.println("Invalid Choice");
-         
-                }
-                } while (choice != 5);
-                break;
- 
-        }
-        
-        
+        System.out.println("Thank you! Program ended.");
     }
-    
 }
- 
